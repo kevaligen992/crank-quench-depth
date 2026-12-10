@@ -121,6 +121,18 @@ class CoilShardMergeService:
     def active_spec_version(self) -> int:
         return self._active_spec_version
 
+    def clone(self) -> "CoilShardMergeService":
+        """Return an independent staging copy sharing immutable buckets and fragments.
+
+        Zone buckets and shard fragments are frozen dataclasses, so a shallow dict
+        copy isolates the replica: merge/retract on either copy replaces entries
+        without mutating shared state. Used to stage reductions before commit.
+        """
+        replica = CoilShardMergeService(self._active_spec_version)
+        replica._zones = dict(self._zones)
+        replica._applied_fragments = dict(self._applied_fragments)
+        return replica
+
     def advance_spec_version(self, new_spec_version: int, reset_state: bool = False) -> None:
         """Update fence generation (optionally clearing stale accumulated buckets on rollback)."""
         if new_spec_version < 1:

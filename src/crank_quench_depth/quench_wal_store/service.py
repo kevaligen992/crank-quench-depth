@@ -171,6 +171,11 @@ class QuenchWalStoreService:
         rows = self._conn.execute("SELECT * FROM quench_specs ORDER BY spec_version ASC;").fetchall()
         return tuple(self._row_to_checkpoint(r) for r in rows)
 
+    def get_commit(self, batch_key: str) -> CommitRecord | None:
+        """Fetch one commit record by idempotency key, or None when absent."""
+        row = self._conn.execute("SELECT * FROM journal_commits WHERE batch_key = ?;", (batch_key,)).fetchone()
+        return self._row_to_commit(row) if row is not None else None
+
     def list_commits(self, include_retracted: bool = True) -> Tuple[CommitRecord, ...]:
         sql = (
             "SELECT * FROM journal_commits ORDER BY spec_version ASC, batch_key ASC;"

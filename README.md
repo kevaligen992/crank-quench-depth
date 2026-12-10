@@ -45,7 +45,7 @@ PYTHONPATH=src python3 -m crank_quench_depth.cli serve --host 127.0.0.1 --port 8
 | `hardness_verifier` | 单条/微批/全批/乱序/多感应圈/填充六拓扑数值对齐校验、故障回放验证与 `tracemalloc` 线性内存基线探测 |
 
 顶层编排与接口层：
-- `pipeline.py`：协调扫描接入、标准化、裂纹门控、分片归约、微批梯度步进及 WAL 账本事务，并在撤销或回滚后向全部下游状态模块同步单调版本围栏。
+- `pipeline.py`：协调扫描接入、标准化、裂纹门控、分片归约、微批梯度步进及 WAL 账本事务，并在撤销或回滚后向全部下游状态模块同步单调版本围栏。多工位并发下以引擎级单写互斥锁串行化临界区，梯度与分片先在暂存副本上试算、台账提交成功后才落地共享内存，保证被拒批次零残留、查询校准与台账同版。
 - `http_api.py`：基于 `http.server.ThreadingHTTPServer` 的无框架诊断控制 API。
 - `cli.py`：提供 `demo`、`bench`、`fault-replay`、`serve` 四个子命令。
 
